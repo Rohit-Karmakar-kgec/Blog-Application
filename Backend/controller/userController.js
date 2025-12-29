@@ -1,0 +1,128 @@
+import User from "../models/userModel.js";
+
+async function signupUser(req, res) {
+    try {
+        const { fullname, email, password, username } = req.body;
+
+        if (fullname == "" || email == "" || username == "" || password == "") {
+            return res.status(400).json({ message: "All fields are required" })
+        }
+        if (await User.findOne({ email })) {
+            return res.status(400).json({ message: "User already exists" });
+        }
+        if (await User.findOne({ username })) {
+            return res.status(400).json({ message: "Username is not available" });
+        }
+        const newUser = new User({ fullname, email, password, username });
+        const savedUser = await newUser.save();
+
+        res.status(201).json({
+            message: "User registered successfully",
+            user: {
+                id: savedUser._id,
+                username: savedUser.username,
+                email: savedUser.email,
+                fullname: savedUser.fullname
+            }
+        });
+
+    } catch (error) {
+        console.log("Error in signup:", error);
+        res.status(500).json({ error: error.message });
+    }
+}
+
+async function loginUser(req, res) {
+    try {
+        // get credential data
+        const {username, email, password} = req.body
+
+        // check data
+        if(!username && !email) {
+            return res.status(400).json({message: "username or email is required"})
+        }
+        // check if user exists
+        const user = await User.findOne({
+            $or : [{username}, {email}]
+        })
+
+        if(!user) {
+            return res.status(400).json({message: "user not found"})
+        }
+        // check password validation
+        const isValidCredentials = user.checkPassword(password)
+    
+        if(!isValidCredentials) {
+            return res.status(401).json({message: "invalid credentials"})
+        }
+
+        // create access and refresh token
+        const accessToken = await user.generateAccessToken()
+        const refreshToken = await user.generateRefreshToken()
+
+        // save refresh token in db
+        user.refreshToken = refreshToken
+        const loggedinUser = await user.save({ validateBeforeSave: false })
+
+        // send in cookies
+        const options = {
+            httpOnly: true,
+            secure: true
+        }
+
+        return res
+        .status(200)
+        .cookie("accessToken", accessToken, options)
+        .cookie("refreshToken", refreshToken, options)
+        .json({
+            message: "User logged in successfully",
+            data: {
+                user: loggedinUser,
+                accessToken,
+                refreshToken
+            }
+        })
+
+    } catch (error) {
+        return res.status(500).json({message: "Error occured during log in"})
+
+    }
+}
+
+async function logoutUser(req, res) {
+    await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $set: { refreshToken: undefined }
+        },
+        {
+            new: true
+        }
+    )
+
+    const options = {
+            httpOnly: true,
+            secure: true
+        }
+
+    return res
+    .status(200)
+    .clearCookie("accessToken", options)
+    .clearCookie("refreshToken", options)
+    .json({ message: "user logged out" })
+}
+
+async function refreshAccessToken(req, res) {
+    try {
+
+    } catch (error) {
+        return res.status(500)
+        .json({ message: "Error during refreshing access token" })
+    }
+}
+
+export {
+    signupUser,
+    loginUser,
+    logoutUser
+}
