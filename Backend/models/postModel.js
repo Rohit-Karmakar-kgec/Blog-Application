@@ -6,6 +6,12 @@ const commentSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Post"
     },
+    likedBy: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    }
+    ],
     owner: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"

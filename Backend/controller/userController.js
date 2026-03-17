@@ -1,4 +1,5 @@
 import User from "../models/userModel.js";
+import uploadOnCloudinary from "../config/cloudinary.js"
 
 async function signupUser(req, res) {
     try {
@@ -13,7 +14,18 @@ async function signupUser(req, res) {
         if (await User.findOne({ username })) {
             return res.status(400).json({ message: "Username is not available" });
         }
-        const newUser = new User({ fullname, email, password, username });
+
+        const avatarLocalPath = req.file?.path
+        if(!avatarLocalPath) {
+            throw new Error("file not found");
+        }
+        const avatar = await uploadOnCloudinary(avatarLocalPath)
+
+        if(!avatar.url) {
+            throw new Error("Cloudinary error");
+        }
+
+        const newUser = new User({ fullname, email, password, username, avatar});
         const savedUser = await newUser.save();
 
         res.status(201).json({
@@ -22,7 +34,8 @@ async function signupUser(req, res) {
                 id: savedUser._id,
                 username: savedUser.username,
                 email: savedUser.email,
-                fullname: savedUser.fullname
+                fullname: savedUser.fullname,
+                avatar: avatar
             }
         });
 
@@ -121,8 +134,43 @@ async function refreshAccessToken(req, res) {
     }
 }
 
+async function changePassword(req, res) {
+    try {
+        const {oldPassword, newPassword} = req.body
+        const user = req.user
+        const isPasswordValid = await user.checkPassword(oldPassword)
+
+        if(!isPasswordValid) {
+            return res.status(400)
+            .json({
+                message : "Invalid Password!"
+            })
+        }
+
+        user.password = newPassword
+        await user.save({validateBeforeSave: false})
+
+        return res
+        .status(200)
+        .json({
+            message: "Password changed successfully"
+        })
+
+    } catch (error) {
+        return res.status(500).json({message: "Error occured during changing password"})
+    }
+}
+
+async function getCurrentUser(req, res) {
+    return res.status(200)
+    .json(200, req.user, "Current user fetched successfully")
+}
+
 export {
     signupUser,
     loginUser,
-    logoutUser
+    logoutUser,
+    refreshAccessToken,
+    changePassword,
+    getCurrentUser
 }
