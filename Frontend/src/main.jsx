@@ -2,11 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
-// import store from './features/store.js';
+import store from './features/store.js';
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Home, Login, Signup, Landing, User, Gallery } from "./pages";
 import { GalleryPics, GalleryUpload } from './components';
-// import { Provider } from 'react-redux';
+import { Provider } from 'react-redux';
 
 const router = createBrowserRouter([
   {
@@ -33,8 +33,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    {/* <Provider store={store}> */}
+    <Provider store={store}>
       <RouterProvider router={router}/>
-    {/* </Provider> */}
+    </Provider>
   </StrictMode>
 );

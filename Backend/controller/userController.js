@@ -62,8 +62,9 @@ async function loginUser(req, res) {
         if(!user) {
             return res.status(400).json({message: "user not found"})
         }
+        else console.log(user)
         // check password validation
-        const isValidCredentials = user.checkPassword(password)
+        const isValidCredentials = await user.checkPassword(password)
     
         if(!isValidCredentials) {
             return res.status(401).json({message: "invalid credentials"})
@@ -71,7 +72,7 @@ async function loginUser(req, res) {
 
         // create access and refresh token
         const accessToken = await user.generateAccessToken()
-        const refreshToken = await user.generateRefreshToken()
+        const refreshToken = await user.generateRefreshToken()        
 
         // save refresh token in db
         user.refreshToken = refreshToken
@@ -80,7 +81,8 @@ async function loginUser(req, res) {
         // send in cookies
         const options = {
             httpOnly: true,
-            secure: true
+            secure: false,
+            sameSite: "lax"
         }
 
         return res
@@ -103,6 +105,7 @@ async function loginUser(req, res) {
 }
 
 async function logoutUser(req, res) {
+    console.log("req")
     await User.findByIdAndUpdate(
         req.user._id,
         {

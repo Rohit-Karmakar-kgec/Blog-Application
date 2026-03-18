@@ -2,16 +2,15 @@ import React, { useState } from "react";
 import { Button, Input } from ".";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-// import { useDispatch } from "react-redux";
-// import { useForm } from "react-hook-form";
-// import { login as authLogin } from "../features/authSlice";
-// import authService from "../appwrite/auth_Service";
+import { useDispatch } from "react-redux";
+import { login } from "../features/authSlice";
 import { loginUser } from "../api/auth_Service";
+import Logo from "./Logo";
 
 function Login_form() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
-  const [message, setMessage] = useState("");
+  const dispatch = useDispatch()  
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -20,15 +19,15 @@ function Login_form() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const data = await loginUser(form)
-      setMessage("Login successful!");
-      // console.log(data);
+      const res = await loginUser(form)
+      // console.log(res.data);
+      
+      dispatch(login(res.data.user))
 
-      // Save user id in localStorage
-      localStorage.setItem("userId", data.user.id);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      setForm({ email: "", password: "" });
-      navigate(`/${data.user.id}`);
+      // console.log("AFTER DISPATCH")
+      navigate(`/${res.data.user._id}`);
     } catch (err) {
       setMessage(err.message || "Login failed");
     }
@@ -42,7 +41,7 @@ function Login_form() {
         <div className="mb-2 flex justify-center">
           <span className="inline-block w-full max-w-[100px]">
             {/* <Logo width="100%" /> */}
-            logo
+            <Logo/>
           </span>
         </div>
         <h2 className="text-center text-2xl font-bold leading-tight">
