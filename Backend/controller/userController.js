@@ -1,9 +1,12 @@
+import uploadOnCloudinary from "../config/cloudinary.js";
 import User from "../models/userModel.js";
-import uploadOnCloudinary from "../config/cloudinary.js"
+import bcrypt from "bcrypt"
 
 async function signupUser(req, res) {
     try {
+        // console.log(req.body)
         const { fullname, email, password, username } = req.body;
+        // const password = await bcrypt.hash(req.body.password, 10);
 
         if (fullname == "" || email == "" || username == "" || password == "") {
             return res.status(400).json({ message: "All fields are required" })
@@ -15,17 +18,20 @@ async function signupUser(req, res) {
             return res.status(400).json({ message: "Username is not available" });
         }
 
-        const avatarLocalPath = req.file?.path
+        const avatarLocalPath = req.files?.avatar?.[0]?.path
+        // console.log(avatarLocalPath)
         if(!avatarLocalPath) {
             throw new Error("file not found");
         }
         const avatar = await uploadOnCloudinary(avatarLocalPath)
 
+        // console.log(avatar)
+
         if(!avatar.url) {
             throw new Error("Cloudinary error");
         }
 
-        const newUser = new User({ fullname, email, password, username, avatar});
+        const newUser = new User({ fullname, email, password, username, avatar: avatar.url});
         const savedUser = await newUser.save();
 
         res.status(201).json({
@@ -35,13 +41,13 @@ async function signupUser(req, res) {
                 username: savedUser.username,
                 email: savedUser.email,
                 fullname: savedUser.fullname,
-                avatar: avatar
+                avatar: avatar.url
             }
         });
 
     } catch (error) {
-        console.log("Error in signup:", error);
-        res.status(500).json({ error: error.message });
+        console.log("Error in signup:", error.message);
+        res.status(500).json({ error: error.message }); 
     }
 }
 
@@ -62,9 +68,11 @@ async function loginUser(req, res) {
         if(!user) {
             return res.status(400).json({message: "user not found"})
         }
-        else console.log(user)
+        // else console.log(user)
         // check password validation
         const isValidCredentials = await user.checkPassword(password)
+
+        console.log(isValidCredentials)
     
         if(!isValidCredentials) {
             return res.status(401).json({message: "invalid credentials"})

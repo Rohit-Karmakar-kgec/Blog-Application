@@ -7,7 +7,7 @@ const API_URL = "http://localhost:5000/user";
 export const signupUser = async (userData) => {
   // console.log("db call");
 
-  const res = await axios.post(`${API_URL}/signup`, userData);
+  const res = await axios.post(`${API_URL}/signup`, userData, {withCredentials: true});
 
   return res.data;
 };

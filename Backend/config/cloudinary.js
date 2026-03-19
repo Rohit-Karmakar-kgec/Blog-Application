@@ -12,14 +12,15 @@ const uploadOnCloudinary = async (localFilePath) => {
     if(!localFilePath) return null
     // upload the file on cloudinary
     const res = await cloudinary.uploader.upload(localFilePath, {
-      resource_type: "image"
+      resource_type: "auto"
     })
 
     return res
   } catch (error) {
     // remove the locally saved file 
+    console.log("CLOUDINARY FAILED: ", error)
     fs.unlinkSync(localFilePath)
   }
 }
 
-export default {uploadOnCloudinary};
+export default uploadOnCloudinary;

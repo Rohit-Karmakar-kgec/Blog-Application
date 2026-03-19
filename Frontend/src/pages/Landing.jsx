@@ -59,9 +59,12 @@ export default function Landing() {
       <section className="text-center py-16 bg-blue-600 text-white">
         <h3 className="text-3xl font-bold mb-4">Start Blogging Today</h3>
         <p className="mb-6">Join thousands of writers and readers.</p>
-        <button className="px-6 py-3 bg-white text-blue-600 rounded-lg font-semibold hover:bg-gray-100">
+        <Link 
+        className="px-6 py-3 bg-white text-blue-600 rounded-lg font-semibold hover:bg-gray-100"
+        to={'/signup'}
+        >
           Create Account
-        </button>
+        </Link>
       </section>
 
       {/* Footer */}
