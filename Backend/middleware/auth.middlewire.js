@@ -19,7 +19,7 @@ export async function verifyJWT(req, res, next) {
         // db call
         const user = await User.findById(decodedToken?._id).select(
             "-password -refreshToken"
-        )
+        ).lean()
 
         if (!user) {
             return res.status(401).json({ messege: "Invalid access token" })

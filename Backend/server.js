@@ -3,7 +3,7 @@ import cors from "cors";
 import connectDB from "./config/db.js";
 import userRouter from "./routes/userRoutes.js";
 import uploadRouter from "./routes/uploadRoutes.js";
-import galleryRouter from "./routes/galleryRoutes.js"
+import postRouter from "./routes/postRoutes.js"
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -21,8 +21,8 @@ connectDB();
 
 // Routes
 app.use("/user", userRouter);
+app.use("/post", postRouter)
 app.use("/upload", uploadRouter);
-app.use("/gallery", galleryRouter);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

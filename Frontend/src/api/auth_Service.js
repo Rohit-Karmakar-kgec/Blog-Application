@@ -20,17 +20,34 @@ export const loginUser = async (userData) => {
 };
 
 // logout user
-export const logoutUser = async (user) => {
+export const logoutUser = async () => {
   await axios.post(
-    "http://localhost:5000/user/logout",
+    `${API_URL}/logout`,
     {},
     { withCredentials: true }
-  ); localStorage.removeItem("user");
+  ); 
+  await localStorage.removeItem("user");
 }
 
 // get user details
-export const getUserById = async (userId) => {
-  console.log("API call to get user by ID:", userId);
-  const res = await axios.get(`${API_URL}/${userId}`);
-  return res.data;
+export const getUser = async () => {
+  // console.log("API call to get user");
+  try {
+    const res = await axios.get(`${API_URL}/getCurrentUser`, { withCredentials: true});
+    // console.log(res)
+    if(res.data.user) return res.data.user;
+  } catch (error) {
+    // do nothing
+    return null
+  }
 };
+
+export const getUserById = async (id) => {
+  try {
+    const res = await axios.get(`${API_URL}/getUserById`, {params: { id }})
+    return res.data.user
+  } catch (error) {
+    throw new Error(error.messege);
+    
+  }
+}

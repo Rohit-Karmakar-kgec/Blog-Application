@@ -1,10 +1,14 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
+import SideNavbar from "../components/SideNavebar";
 
 export default function User() {
   return (
     <>
-    <Outlet/>
+    <div className="flex">
+      <SideNavbar/>
+      <Outlet/>
+    </div>
     </>
   )
 }

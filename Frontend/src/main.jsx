@@ -5,8 +5,8 @@ import App from './App.jsx'
 import store from './features/store.js';
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Home, Login, Signup, Landing, User, Gallery } from "./pages";
-import { GalleryPics, GalleryUpload } from './components';
 import { Provider } from 'react-redux';
+import CreatePost from './pages/CreatePost.jsx';
 
 const router = createBrowserRouter([
   {
@@ -21,9 +21,9 @@ const router = createBrowserRouter([
         element: <User />,
         children: [
           {path: '', element: <Home />},
+          {path: 'create', element: <CreatePost/>},
           {path: 'gallery', element: <Gallery />, children:[
-            {path: '', element: <GalleryPics />},
-            {path: 'upload', element: <GalleryUpload />}
+            
           ] }
         ]
       }

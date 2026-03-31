@@ -1,7 +1,25 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
+import { useEffect } from 'react';
+import { getUser } from '../api/auth_Service';
 
 export default function Landing() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    // Imediately invoked function expression
+    (async () => {
+      try {
+        const user = await getUser()
+        if(user) {
+          navigate(`/${user._id}`)
+        }
+      } catch (error) {
+        // stay on the landinf page
+      }
+    })()
+
+  }, [])
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
 

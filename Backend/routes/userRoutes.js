@@ -1,6 +1,6 @@
 import express from "express";
 import User from "../models/userModel.js";
-import { changePassword, loginUser, logoutUser, signupUser } from "../controller/userController.js";
+import { changePassword, getCurrentUser, getUserById, loginUser, logoutUser, signupUser } from "../controller/userController.js";
 import { upload } from "../middleware/multer.js";
 import { verifyJWT } from "../middleware/auth.middlewire.js";
 
@@ -32,6 +32,17 @@ router.route("/logout").post(
 router.route("/changePassword").post(
   verifyJWT,
   changePassword
+)
+
+// get current user
+router.route("/getCurrentUser").get(
+  verifyJWT,
+  getCurrentUser
+)
+
+// get user by id
+router.route("/getUserById").get(
+  getUserById
 )
 
 export default router;

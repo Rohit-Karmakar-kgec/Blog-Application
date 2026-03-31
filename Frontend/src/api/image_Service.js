@@ -14,7 +14,7 @@ export const uploadImage = async (file) => {
       },
     });
 
-    return res.data.imageUrl; // 👈 return Cloudinary URL
+    return res.data.imageUrl; // return Cloudinary URL
   } catch (error) {
     console.error("Image upload failed:", error);
     throw error;

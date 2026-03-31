@@ -1,9 +1,10 @@
-import uploadOnCloudinary from "../config/cloudinary"
-import { Post } from "../models/postModel";
+import uploadOnCloudinary from "../config/cloudinary.js"
+import { Post } from "../models/postModel.js";
 
 async function createPost(req, res) {
     try {
-        const {title, content} = req.body
+        // console.log("create post request accepted")
+        const {title, content, status} = req.body
         
         if(!title || !content) 
             return res.status(400).json({ message: "All fields are required" })
@@ -18,7 +19,13 @@ async function createPost(req, res) {
             throw new Error("Cloudinary error");
         }
 
-        const newPost = new Post({title, thumbnail_URL : thumbnail, content, owner : req.user})
+        const newPost = new Post({
+            title, 
+            thumbnail_URL : thumbnail.url, 
+            content, 
+            owner : req.user,
+            status
+        })
         await newPost.save()
 
     } catch (error) {
@@ -37,13 +44,14 @@ async function deletePost(req, res) {
 
 async function getAllPost(req, res) {
     try {
-        const posts = await Post.find();
-        
+        const posts = await Post.find({hidden: false}).sort({createdAt: -1})
+        .lean();
+
         res
         .status(201)
         .json({
             message: "All Posts retreived",
-            data: [...posts]
+            blogs: [...posts]
         })
     } catch (error) {
         throw new Error("Error retreiving all post")
@@ -52,5 +60,6 @@ async function getAllPost(req, res) {
 
 
 export {
-    createPost
+    createPost,
+    getAllPost
 }

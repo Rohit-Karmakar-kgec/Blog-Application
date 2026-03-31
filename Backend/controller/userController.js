@@ -4,9 +4,7 @@ import bcrypt from "bcrypt"
 
 async function signupUser(req, res) {
     try {
-        // console.log(req.body)
         const { fullname, email, password, username } = req.body;
-        // const password = await bcrypt.hash(req.body.password, 10);
 
         if (fullname == "" || email == "" || username == "" || password == "") {
             return res.status(400).json({ message: "All fields are required" })
@@ -72,7 +70,6 @@ async function loginUser(req, res) {
         // check password validation
         const isValidCredentials = await user.checkPassword(password)
 
-        console.log(isValidCredentials)
     
         if(!isValidCredentials) {
             return res.status(401).json({message: "invalid credentials"})
@@ -113,27 +110,31 @@ async function loginUser(req, res) {
 }
 
 async function logoutUser(req, res) {
-    console.log("req")
-    await User.findByIdAndUpdate(
-        req.user._id,
-        {
-            $set: { refreshToken: undefined }
-        },
-        {
-            new: true
-        }
-    )
-
-    const options = {
-            httpOnly: true,
-            secure: true
-        }
-
-    return res
-    .status(200)
-    .clearCookie("accessToken", options)
-    .clearCookie("refreshToken", options)
-    .json({ message: "user logged out" })
+    try {
+        await User.findByIdAndUpdate(
+            req.user._id,
+            {
+                $set: { refreshToken: undefined }
+            },
+            {
+                new: true
+            }
+        )
+    
+        const options = {
+                httpOnly: true,
+                secure: false,
+                sameSite: 'lax'
+            }
+    
+        return res
+        .status(200)
+        .clearCookie("accessToken", options)
+        .clearCookie("refreshToken", options)
+        .json({ message: "user logged out" })
+    } catch (error) {
+        console.log(error.message)
+    }
 }
 
 async function refreshAccessToken(req, res) {
@@ -174,7 +175,23 @@ async function changePassword(req, res) {
 
 async function getCurrentUser(req, res) {
     return res.status(200)
-    .json(200, req.user, "Current user fetched successfully")
+    .json({
+        message: "User fetched successfully",
+        user: req.user
+    })
+}
+
+async function getUserById(req, res) {
+    const id = req.query.id
+    const user = await User.findById(id)
+    .select('_id username fullname avatar')
+    .lean()
+
+    return res
+    .status(200)
+    .json({
+        user: user
+    })
 }
 
 export {
@@ -183,5 +200,6 @@ export {
     logoutUser,
     refreshAccessToken,
     changePassword,
-    getCurrentUser
+    getCurrentUser,
+    getUserById
 }

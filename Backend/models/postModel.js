@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import User from "./userModel";
 
 const commentSchema = new mongoose.Schema({
     postId: {
@@ -38,6 +37,15 @@ const postSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true,
+        },
+        status: {
+            type: String,
+            enum: ["draft", "published"],
+            default: "draft"
+        },
+        hidden: {
+            type: Boolean,
+            default: false
         },
         likedBy: [
             {
