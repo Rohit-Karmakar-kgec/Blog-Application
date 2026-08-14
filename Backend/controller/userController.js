@@ -184,7 +184,7 @@ async function getCurrentUser(req, res) {
 async function getUserById(req, res) {
     const id = req.query.id
     const user = await User.findById(id)
-    .select('_id username fullname avatar')
+    .select('-password -refreshToken')
     .lean()
 
     return res

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { getUserById } from "../api/auth_Service";
+import { useSelector } from "react-redux";
 
-const BlogPreviewCard = ({ blog }) => {
+const BlogPreviewCard = ({ blog, onClick }) => {
   // console.log("Inside card", blog);
   const { title, content, thumbnail_URL, createdAt, owner } = blog;
 
@@ -15,10 +16,14 @@ const BlogPreviewCard = ({ blog }) => {
     })()
   }, []);
 
+    const theme = useSelector((state) => state.layout.theme);
+
   if(!user) return null;
 
   return (
-    <div className="bg-white rounded-2xl shadow-md overflow-hidden relative hover:shadow-lg transition">
+    <div className="rounded-2xl shadow-md overflow-hidden relative hover:shadow-lg transition" 
+    style={{ background: theme.bgCard}}
+    onClick={onClick}>
       {/* Thumbnail */}
       <div className="h-48 w-full overflow-hidden">
         <img
@@ -29,27 +34,37 @@ const BlogPreviewCard = ({ blog }) => {
       </div>
 
       {/* Floating Author Section */}
-      <div className="absolute top-40 left-4 right-4 bg-white shadow-md rounded-xl px-4 py-2 flex items-center gap-3">
+      <div className="shadow-md rounded-xl px-4 py-2 m-4 flex items-center gap-3"
+          style={{background: theme.border}}
+      >
         <img
           src={user.avatar}
-          className="w-10 h-10 rounded-full object-cover"
-        />
-        <div className="text-sm">
-          <p className="font-semibold text-gray-800">
+          className="w-9 h-9 rounded-full object-cover"
+          />
+        <div className="text-m">
+          <p className="font-semibold text-gray-800"
+          style={{color: theme.btnPrimaryText}}
+          >
             {user.username}
           </p>
-          <p className="text-gray-500 text-xs">
+          <p className="text-gray-500 text-xs"
+          style={{color: theme.btnPrimaryText}}
+          >
             {new Date(createdAt).toLocaleDateString()}
           </p>
         </div>
       </div>
 
       {/* Content */}
-      <div className="pt-16 p-4">
-        <h3 className="text-lg font-bold text-gray-800 mb-2 line-clamp-2">
+      <div className="p-4">
+        <h3 className="text-lg font-bold mb-2 line-clamp-2"
+          style={{color: theme.text}}
+        >
           {title}
         </h3>
-        <p className="text-gray-600 text-sm leading-relaxed">{previewText}</p>
+        <p className="text-sm leading-relaxed opacity-50"
+          style={{color: theme.text}}
+        >{previewText}</p>
       </div>
     </div>
   );

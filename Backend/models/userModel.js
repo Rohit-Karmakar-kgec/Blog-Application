@@ -38,6 +38,12 @@ const userSchema = new mongoose.Schema({
       ref: "Post"
     }
   ],
+  favouritePosts: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Post"
+    }
+  ],
 },
   {
     timestamps: true

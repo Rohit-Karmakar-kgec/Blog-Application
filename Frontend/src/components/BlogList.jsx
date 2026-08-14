@@ -1,24 +1,23 @@
-import React from "react";
+import React, { forwardRef } from "react";
 import BlogPreviewCard from "./BlogPreviewCard";
+import { useNavigate } from "react-router-dom";
 
-const BlogList = ({ blogs }) => {
-  
+const BlogList = forwardRef (({ blogs }, ref) => {
+  const navigateTo = useNavigate()
   if(!blogs) return null
   return (
-    <section className="px-6 py-10 max-w-7xl mx-auto">
-      {/* Heading */}
-      <h2 className="text-3xl font-bold mb-8 text-gray-800">Latest Blogs</h2>
+    <section ref={ref} className="px-4 py-10 max-w-7xl mx-auto">
 
       {/* Grid Layout */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {
           blogs.map((blog, index) => (
-            <BlogPreviewCard key={index} blog={blog} />
+            <BlogPreviewCard key={index} blog={blog} onClick={()=>(navigateTo(blog._id))}/>
           ))
         }
       </div>
     </section>
   );
-};
+})
 
 export default BlogList;

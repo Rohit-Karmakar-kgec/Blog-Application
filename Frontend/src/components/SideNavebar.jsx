@@ -1,13 +1,27 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { loginUser } from "../api/auth_Service";
+import { logout } from "../features/authSlice";
+import { logoutUser } from "../api/auth_Service";
 import { useDispatch, useSelector } from "react-redux";
+import { toggleTheme } from "../features/layoutSlice";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faSun, faMoon } from "@fortawesome/free-regular-svg-icons";
+import {
+  faChevronLeft,
+  faChevronRight,
+} from "@fortawesome/free-solid-svg-icons";
 
 export default function SideNavbar() {
-  const user = useSelector((state) => state.auth.userData)
+  const user = useSelector((state) => state.auth.userData);
+  const mode = useSelector((state) => state.layout.mode);
+  const theme = useSelector((state) => state.layout.theme);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  const handleModeToggle = () => {
+    dispatch(toggleTheme());
+  };
 
   const NAV_TOP = [
     {
@@ -118,7 +132,9 @@ export default function SideNavbar() {
       id: "profile",
       label: user.fullname,
       navigateTo: "myProfile",
-      icon: (
+      icon: user ? (
+        <img src={user.avatar} className="w-5 h-5 rounded-full" />
+      ) : (
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -152,7 +168,7 @@ export default function SideNavbar() {
         </svg>
       ),
       danger: true,
-      onClick: async (params) => {
+      action: async () => {
         await logoutUser();
         dispatch(logout());
         navigate("/");
@@ -160,35 +176,11 @@ export default function SideNavbar() {
     },
   ];
   const [open, setOpen] = useState(true);
-  const [dark, setDark] = useState(false);
   const [active, setActive] = useState("home");
-
-  const theme = {
-    bg: dark ? "bg-[#0f1117]" : "bg-[#f7f5f0]",
-    nav: dark ? "bg-[#16191f] border-[#2a2d36]" : "bg-white border-[#e8e4dd]",
-    text: dark ? "text-[#e8e6e1]" : "text-[#1a1814]",
-    sub: dark ? "text-[#6b7280]" : "text-[#9ca3af]",
-    hover: dark
-      ? "hover:bg-[#1e2130] hover:text-[#f3f1ec]"
-      : "hover:bg-[#f0ece5] hover:text-[#1a1814]",
-    activeItem: dark
-      ? "bg-[#1e2130] text-[#f3f1ec]"
-      : "bg-[#ede9e2] text-[#1a1814]",
-    activeDot: dark ? "bg-amber-400" : "bg-amber-500",
-    divider: dark ? "border-[#2a2d36]" : "border-[#e8e4dd]",
-    toggle: dark
-      ? "bg-[#2a2d36] text-[#9ca3af] hover:text-[#e8e6e1]"
-      : "bg-[#f0ece5] text-[#9ca3af] hover:text-[#1a1814]",
-    createBtn: dark
-      ? "bg-amber-400 text-[#0f1117] hover:bg-amber-300"
-      : "bg-amber-500 text-white hover:bg-amber-600",
-    logoutHover: "hover:bg-red-500/10 hover:text-red-500",
-    page: dark ? "text-[#6b7280]" : "text-[#9ca3af]",
-  };
 
   return (
     <div
-      className={`min-h-screen w-auto flex ${theme.bg} transition-colors duration-300`}
+      className={`min-h-screen w-auto flex transition-colors duration-300`}
       style={{ fontFamily: "'DM Sans', 'Segoe UI', sans-serif" }}
     >
       {/* Sidebar */}
@@ -196,10 +188,13 @@ export default function SideNavbar() {
         className={`
           flex flex-col h-screen sticky top-0
           border-r transition-all duration-300 ease-in-out
-          ${theme.nav} ${theme.text}
           ${open ? "w-56" : "w-[68px]"}
         `}
-        style={{ borderRight: `1px solid` }}
+        style={{
+          borderRight: `1px solid`,
+          background: theme.bg,
+          color: theme.text,
+        }}
       >
         {/* Top section */}
         <div className="flex flex-col gap-1 p-3">
@@ -209,7 +204,8 @@ export default function SideNavbar() {
           >
             {open && (
               <span
-                className={`text-xs font-semibold tracking-widest uppercase ${theme.sub}`}
+                className={`text-xs font-semibold tracking-widest uppercase `}
+                style={{ color: theme.chipText }}
               >
                 Inkwell
               </span>
@@ -218,42 +214,14 @@ export default function SideNavbar() {
               {/* Dark mode toggle */}
               {open && (
                 <button
-                  onClick={() => setDark(!dark)}
+                  onClick={handleModeToggle}
                   className={`p-1.5 rounded-lg transition-all duration-200 ${theme.toggle}`}
-                  title={dark ? "Light mode" : "Dark mode"}
+                  title={`${mode} mode`}
                 >
-                  {dark ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="w-4 h-4"
-                    >
-                      <circle cx="12" cy="12" r="5" />
-                      <line x1="12" y1="1" x2="12" y2="3" />
-                      <line x1="12" y1="21" x2="12" y2="23" />
-                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                      <line x1="1" y1="12" x2="3" y2="12" />
-                      <line x1="21" y1="12" x2="23" y2="12" />
-                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                    </svg>
+                  {mode === "dark" ? (
+                    <FontAwesomeIcon icon={faMoon} />
                   ) : (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="w-4 h-4"
-                    >
-                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
+                    <FontAwesomeIcon icon={faSun} />
                   )}
                 </button>
               )}
@@ -264,29 +232,9 @@ export default function SideNavbar() {
                 title={open ? "Collapse" : "Expand"}
               >
                 {open ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-4 h-4"
-                  >
-                    <polyline points="15 18 9 12 15 6" />
-                  </svg>
+                  <FontAwesomeIcon icon={faChevronLeft} />
                 ) : (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-4 h-4"
-                  >
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
+                  <FontAwesomeIcon icon={faChevronRight} />
                 )}
               </button>
             </div>
@@ -295,42 +243,14 @@ export default function SideNavbar() {
           {/* When collapsed, show dark mode icon separately */}
           {!open && (
             <button
-              onClick={() => setDark(!dark)}
-              className={`p-2 rounded-lg transition-all duration-200 mx-auto ${theme.toggle}`}
-              title={dark ? "Light mode" : "Dark mode"}
+              onClick={handleModeToggle}
+              className={`p-1.5 rounded-lg transition-all duration-200 ${theme.toggle}`}
+              title={`${mode} mode`}
             >
-              {dark ? (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-4 h-4"
-                >
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="3" y2="12" />
-                  <line x1="21" y1="12" x2="23" y2="12" />
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                </svg>
+              {mode === "dark" ? (
+                <FontAwesomeIcon icon={faMoon} />
               ) : (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-4 h-4"
-                >
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
+                <FontAwesomeIcon icon={faSun} />
               )}
             </button>
           )}
@@ -356,7 +276,7 @@ export default function SideNavbar() {
 
         {/* Bottom section */}
         <div className="flex flex-col gap-1 p-3">
-          <div className={`border-t ${theme.divider} mb-2`} />
+          <div className={`border-t ${theme.border} mb-2`} />
           {NAV_BOTTOM.map((item) => (
             <NavItem
               key={item.id}
@@ -364,20 +284,13 @@ export default function SideNavbar() {
               open={open}
               active={active === item.id}
               theme={theme}
-              onClick={() => setActive(item.id)}
+              onClick={() => {
+                item.action ? item.action() : setActive(item.id);
+              }}
             />
           ))}
         </div>
       </aside>
-
-      {/* Page content placeholder
-      <main className={`flex-1 flex flex-col items-center justify-center ${theme.page}`}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-12 h-12 mb-3 opacity-30">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-        </svg>
-        <p className="text-sm font-medium opacity-40">Your content goes here</p>
-      </main> */}
     </div>
   );
 }
@@ -386,36 +299,37 @@ function NavItem({ item, open, active, theme, onClick }) {
   const isLogout = item.id === "logout";
   const isCreate = item.accent;
 
-  const baseClass = `
-    flex items-center gap-3 rounded-xl px-2.5 py-2.5
-    cursor-pointer transition-all duration-200 relative select-none
-    ${open ? "" : "justify-center"}
-    ${
-      isCreate
-        ? `${theme.createBtn} font-semibold shadow-sm`
-        : isLogout
-          ? `${theme.text} ${theme.logoutHover}`
-          : active
-            ? theme.activeItem
-            : `${theme.text} ${theme.hover}`
-    }
-  `;
-
   return (
-    <Link to={`${item.navigateTo}`}>
+    <Link to={item.navigateTo ? item.navigateTo : null}>
       <div
-        className={baseClass}
         onClick={onClick}
         title={!open ? item.label : undefined}
+        style={{
+          background: isCreate
+            ? theme.btnPrimary
+            : active
+              ? theme.btnSecondary
+              : "transparent",
+          color: isLogout
+            ? "#e05252"
+            : isCreate
+              ? theme.btnSecondaryText
+              : theme.btnPrimaryText,
+        }}
+        className={`
+          flex items-center gap-3 rounded-xl px-2.5 py-2.5
+          cursor-pointer transition-all duration-200 relative select-none
+          hover:opacity-80
+          ${open ? "" : "justify-center"}
+        `}
       >
-        {/* Active indicator bar */}
         {active && !isCreate && (
           <span
-            className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full ${theme.activeDot}`}
+            style={{ background: theme.text }}
+            className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full"
           />
         )}
 
-        {/* Icon */}
         <span className="flex-shrink-0 relative">
           {item.icon}
           {item.badge && !open && (
@@ -425,16 +339,12 @@ function NavItem({ item, open, active, theme, onClick }) {
           )}
         </span>
 
-        {/* Label */}
         {open && (
-          <span
-            className={`text-sm font-medium whitespace-nowrap transition-opacity duration-200 ${isCreate ? "" : ""}`}
-          >
+          <span className="text-sm font-medium whitespace-nowrap transition-opacity duration-200">
             {item.label}
           </span>
         )}
 
-        {/* Badge (expanded) */}
         {open && item.badge && (
           <span className="ml-auto bg-amber-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
             {item.badge}

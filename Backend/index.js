@@ -1,4 +1,4 @@
 import dotenv from "dotenv";
-dotenv.config(); // ✅ loads env vars
+dotenv.config();
 
 import("./server.js"); // dynamic import runs AFTER dotenv.config()

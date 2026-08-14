@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { create_Post } from "../api/post_Service.js";
+import { useSelector } from "react-redux";
 
 export default function CreatePostForm({ dark = false }) {
   const [title, setTitle] = useState("");
@@ -10,34 +11,8 @@ export default function CreatePostForm({ dark = false }) {
   const [wordCount, setWordCount] = useState(0);
   const fileInputRef = useRef(null);
 
-  const theme = {
-    bg: dark ? "bg-[#0f1117]" : "bg-[#f7f5f0]",
-    card: dark ? "bg-[#16191f]" : "bg-white",
-    border: dark ? "border-[#2a2d36]" : "border-[#e8e4dd]",
-    text: dark ? "text-[#e8e6e1]" : "text-[#1a1814]",
-    sub: dark ? "text-[#6b7280]" : "text-[#9ca3af]",
-    input: dark
-      ? "bg-[#1e2130] border-[#2a2d36] text-[#e8e6e1] placeholder-[#4b5563] focus:border-amber-400"
-      : "bg-[#faf9f7] border-[#e8e4dd] text-[#1a1814] placeholder-[#c4bfb8] focus:border-amber-500",
-    dropzone: dark
-      ? "bg-[#1e2130] border-[#2a2d36] hover:border-amber-400 hover:bg-[#232638]"
-      : "bg-[#faf9f7] border-[#e8e4dd] hover:border-amber-500 hover:bg-[#fdf8f3]",
-    dropzoneDrag: dark
-      ? "border-amber-400 bg-[#232638] scale-[1.01]"
-      : "border-amber-500 bg-[#fdf4e7] scale-[1.01]",
-    label: dark ? "text-[#9ca3af]" : "text-[#6b7280]",
-    divider: dark ? "border-[#2a2d36]" : "border-[#e8e4dd]",
-    btnSecondary: dark
-      ? "border border-[#2a2d36] text-[#9ca3af] hover:bg-[#1e2130] hover:text-[#e8e6e1]"
-      : "border border-[#e8e4dd] text-[#9ca3af] hover:bg-[#f0ece5] hover:text-[#1a1814]",
-    btnPrimary: dark
-      ? "bg-amber-400 text-[#0f1117] hover:bg-amber-300 shadow-amber-400/20"
-      : "bg-amber-500 text-white hover:bg-amber-600 shadow-amber-500/20",
-    counter: dark ? "text-[#4b5563]" : "text-[#c4bfb8]",
-    removeBtn: dark
-      ? "bg-[#2a2d36] text-[#9ca3af] hover:bg-red-500/20 hover:text-red-400"
-      : "bg-white text-[#9ca3af] hover:bg-red-50 hover:text-red-500",
-  };
+  const mode = useSelector((state) => state.layout.mode);
+  const theme = useSelector((state) => state.layout.theme);
 
   //
   const handleContentChange = (e) => {
@@ -83,12 +58,11 @@ export default function CreatePostForm({ dark = false }) {
   const charCount = title.length;
   const titleMax = 120;
 
-  return (
+ return (
     <div
-      className={`min-h-screen w-full ${theme.bg} transition-colors duration-300 py-12 px-4`}
-      style={{ fontFamily: "'Lora', 'Georgia', serif" }}
+      className="min-h-screen w-full transition-colors duration-300 py-12 px-4"
+      style={{ fontFamily: "'Lora', 'Georgia', serif", background: theme.bgSecondary }}
     >
-      {/* Google Font import */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap');
         .prose-textarea { font-family: 'Lora', Georgia, serif; line-height: 1.85; }
@@ -108,20 +82,23 @@ export default function CreatePostForm({ dark = false }) {
         {/* Header */}
         <div className="mb-10 fade-up">
           <div className="flex items-center gap-2 mb-3">
-            <span className={`sans text-xs font-semibold tracking-[0.2em] uppercase ${theme.sub}`}>New Post</span>
-            <span className={`w-8 h-px ${dark ? "bg-[#2a2d36]" : "bg-[#e8e4dd]"}`} />
+            <span className="sans text-xs font-semibold tracking-[0.2em] uppercase" style={{ color: theme.textSub }}>New Post</span>
+            <span className="w-8 h-px" style={{ background: theme.border }} />
           </div>
-          <h1 className={`text-3xl font-bold leading-tight ${theme.text}`}>Write something worth reading</h1>
+          <h1 className="text-3xl font-bold leading-tight" style={{ color: theme.text }}>Write something worth reading</h1>
         </div>
 
         {/* Card */}
-        <div className={`rounded-2xl border ${theme.card} ${theme.border} overflow-hidden shadow-sm`}>
+        <div className="rounded-2xl overflow-hidden shadow-sm border" style={{ background: theme.bgCard, borderColor: theme.border }}>
 
           {/* Title field */}
           <div className="fade-up-1 p-7 pb-5">
             <div className="flex justify-between items-center mb-2">
-              <label className={`sans text-xs font-semibold tracking-widest uppercase ${theme.label}`}>Title</label>
-              <span className={`sans text-xs tabular-nums ${charCount > titleMax * 0.85 ? (dark ? "text-amber-400" : "text-amber-600") : theme.counter}`}>
+              <label className="sans text-xs font-semibold tracking-widest uppercase" style={{ color: theme.textSub }}>Title</label>
+              <span
+                className="sans text-xs tabular-nums"
+                style={{ color: charCount > titleMax * 0.85 ? '#d97706' : theme.textSub }}
+              >
                 {charCount}/{titleMax}
               </span>
             </div>
@@ -130,19 +107,22 @@ export default function CreatePostForm({ dark = false }) {
               value={title}
               onChange={(e) => setTitle(e.target.value.slice(0, titleMax))}
               placeholder="Give your story a headline…"
-              className={`title-input w-full text-2xl font-semibold leading-snug bg-transparent border-b-2 pb-3 outline-none transition-colors duration-200 ${theme.text}
-                ${dark ? "border-[#2a2d36] focus:border-amber-400 placeholder-[#3a3f52]" : "border-[#e8e4dd] focus:border-amber-500 placeholder-[#d4cfc8]"}
-              `}
+              className="title-input w-full text-2xl font-semibold leading-snug bg-transparent outline-none transition-colors duration-200 pb-3"
+              style={{
+                color: theme.text,
+                borderBottom: `2px solid ${theme.border}`,
+                caretColor: theme.text,
+              }}
             />
           </div>
 
-          <div className={`border-t ${theme.divider}`} />
+          <div className="border-t" style={{ borderColor: theme.border }} />
 
           {/* Content / Body */}
           <div className="fade-up-2 p-7 pb-5">
             <div className="flex justify-between items-center mb-3">
-              <label className={`sans text-xs font-semibold tracking-widest uppercase ${theme.label}`}>Content</label>
-              <span className={`sans text-xs tabular-nums ${theme.counter}`}>
+              <label className="sans text-xs font-semibold tracking-widest uppercase" style={{ color: theme.textSub }}>Content</label>
+              <span className="sans text-xs tabular-nums" style={{ color: theme.textSub }}>
                 {wordCount} {wordCount === 1 ? "word" : "words"}
               </span>
             </div>
@@ -151,32 +131,27 @@ export default function CreatePostForm({ dark = false }) {
               onChange={handleContentChange}
               placeholder="Start writing your story… let your thoughts flow freely."
               rows={10}
-              className={`prose-textarea w-full bg-transparent outline-none resize-none text-base leading-relaxed transition-colors duration-200 ${theme.text}
-                ${dark ? "placeholder-[#3a3f52]" : "placeholder-[#d4cfc8]"}
-              `}
+              className="prose-textarea w-full bg-transparent outline-none resize-none text-base leading-relaxed transition-colors duration-200"
+              style={{ color: theme.text }}
             />
           </div>
 
-          <div className={`border-t ${theme.divider}`} />
+          <div className="border-t" style={{ borderColor: theme.border }} />
 
           {/* Image Upload */}
           <div className="fade-up-3 p-7 pb-6">
-            <label className={`sans text-xs font-semibold tracking-widest uppercase ${theme.label} block mb-3`}>
+            <label className="sans text-xs font-semibold tracking-widest uppercase block mb-3" style={{ color: theme.textSub }}>
               Cover Image
             </label>
 
             {imagePreview ? (
-              /* Preview */
               <div className="relative group rounded-xl overflow-hidden">
-                <img
-                  src={imagePreview}
-                  alt="Cover preview"
-                  className="w-full h-52 object-cover"
-                />
+                <img src={imagePreview} alt="Cover preview" className="w-full h-52 object-cover" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3">
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="sans px-4 py-2 text-sm font-medium bg-white text-[#1a1814] rounded-lg hover:bg-amber-50 transition-colors"
+                    className="sans px-4 py-2 text-sm font-medium bg-white rounded-lg hover:bg-amber-50 transition-colors"
+                    style={{ color: theme.text }}
                   >
                     Replace
                   </button>
@@ -187,29 +162,28 @@ export default function CreatePostForm({ dark = false }) {
                     Remove
                   </button>
                 </div>
-                <div className={`absolute bottom-3 right-3 sans text-xs px-2.5 py-1 rounded-full ${dark ? "bg-[#16191f]/80 text-[#9ca3af]" : "bg-white/80 text-[#6b7280]"} backdrop-blur-sm`}>
+                <div className="absolute bottom-3 right-3 sans text-xs px-2.5 py-1 rounded-full backdrop-blur-sm" style={{ background: theme.surface, color: theme.textSub }}>
                   {image?.name}
                 </div>
               </div>
             ) : (
-              /* Drop zone */
               <div
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onClick={() => fileInputRef.current?.click()}
-                className={`
-                  drop-transition relative rounded-xl border-2 border-dashed cursor-pointer
-                  flex flex-col items-center justify-center gap-3 py-12 px-6
-                  ${dragging ? theme.dropzoneDrag : theme.dropzone}
-                `}
+                className="drop-transition relative rounded-xl border-2 border-dashed cursor-pointer flex flex-col items-center justify-center gap-3 py-12 px-6"
+                style={{
+                  borderColor: dragging ? theme.btnPrimary : theme.border,
+                  background: dragging ? theme.surface : theme.input,
+                }}
               >
-                {/* Icon */}
-                <div className={`drop-transition w-12 h-12 rounded-full flex items-center justify-center
-                  ${dragging
-                    ? dark ? "bg-amber-400/20 text-amber-400" : "bg-amber-100 text-amber-600"
-                    : dark ? "bg-[#2a2d36] text-[#6b7280]" : "bg-[#f0ece5] text-[#9ca3af]"
-                  }`}
+                <div
+                  className="drop-transition w-12 h-12 rounded-full flex items-center justify-center"
+                  style={{
+                    background: dragging ? theme.bgSecondary : theme.surface,
+                    color: dragging ? theme.btnPrimary : theme.textSub,
+                  }}
                 >
                   {dragging ? (
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
@@ -227,47 +201,43 @@ export default function CreatePostForm({ dark = false }) {
                 </div>
 
                 <div className="text-center">
-                  <p className={`sans text-sm font-medium ${dragging ? (dark ? "text-amber-400" : "text-amber-600") : theme.text}`}>
+                  <p className="sans text-sm font-medium" style={{ color: dragging ? theme.btnPrimary : theme.text }}>
                     {dragging ? "Drop to upload" : "Drag & drop your cover image"}
                   </p>
-                  <p className={`sans text-xs mt-1 ${theme.sub}`}>
-                    or <span className={`underline underline-offset-2 ${dark ? "text-amber-400" : "text-amber-600"}`}>browse files</span> · PNG, JPG, WEBP up to 10MB
+                  <p className="sans text-xs mt-1" style={{ color: theme.textSub }}>
+                    or <span className="underline underline-offset-2" style={{ color: theme.btnPrimary }}>browse files</span> · PNG, JPG, WEBP up to 10MB
                   </p>
                 </div>
               </div>
             )}
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileInput}
-              className="hidden"
-            />
+            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileInput} className="hidden" />
           </div>
 
-          <div className={`border-t ${theme.divider}`} />
+          <div className="border-t" style={{ borderColor: theme.border }} />
 
           {/* Actions */}
           <div className="fade-up-4 p-5 flex items-center justify-between gap-3">
-            <button 
-            onClick={() => {handleSubmit("draft")}}
-            className={`sans text-sm font-medium px-5 py-2.5 rounded-xl transition-all duration-200 ${theme.btnSecondary}`}>
+            <button
+              onClick={() => { handleSubmit("draft") }}
+              className="sans text-sm font-medium px-5 py-2.5 rounded-xl transition-all duration-200"
+              style={{ background: '#FFB357', color: '#FFFFFF' }}
+            >
               Save Draft
             </button>
             <div className="flex items-center gap-2">
-              <span className={`sans text-xs ${theme.sub}`}>
+              <span className="sans text-xs" style={{ color: theme.textSub }}>
                 {title.trim() ? `"${title.slice(0, 28)}${title.length > 28 ? "…" : ""}"` : "Untitled post"}
               </span>
               <button
-                onClick={() => {handleSubmit("published")}}
+                onClick={() => { handleSubmit("published") }}
                 disabled={!title.trim()}
-                className={`sans text-sm font-semibold px-6 py-2.5 rounded-xl transition-all duration-200 shadow-lg
-                  ${!title.trim()
-                    ? dark ? "bg-[#2a2d36] text-[#4b5563] cursor-not-allowed" : "bg-[#f0ece5] text-[#c4bfb8] cursor-not-allowed"
-                    : theme.btnPrimary
-                  }
-                `}
+                className="sans text-sm font-semibold px-6 py-2.5 rounded-xl transition-all duration-200 shadow-lg"
+                style={{
+                  background: title.trim() ? '#33AA33' : theme.btnPrimary,
+                  color: title.trim() ? '#FFFFFF' : theme.btnPrimaryText,
+                  cursor: title.trim() ? 'pointer' : 'not-allowed',
+                }}
               >
                 Publish →
               </button>
@@ -276,7 +246,7 @@ export default function CreatePostForm({ dark = false }) {
         </div>
 
         {/* Hint */}
-        <p className={`sans text-xs text-center mt-5 ${theme.sub}`}>
+        <p className="sans text-xs text-center mt-5" style={{ color: theme.textSub }}>
           Drafts are saved automatically · You can preview before publishing
         </p>
       </div>

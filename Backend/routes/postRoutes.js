@@ -1,6 +1,6 @@
 import express from "express";
 import { verifyJWT } from "../middleware/auth.middlewire.js";
-import { createPost, getAllPost } from "../controller/postController.js";
+import { addComment, createPost, getAllComments, getAllPost, getPostById, getPostByUserId, toggleHide } from "../controller/postController.js";
 import { upload } from "../middleware/multer.js";
 
 
@@ -20,6 +20,34 @@ router.route('/createPost').post(
 // get all posts
 router.route('/getAllPost').get(
     getAllPost
+)
+
+// get post by id
+router.route('/getPostById').get(
+    getPostById
+)
+
+// get post by user id
+router.route('/getPostByUserId').get(
+    verifyJWT,
+    getPostByUserId
+)
+
+// add new comment
+router.route('/addNewComment').post(
+    verifyJWT,
+    addComment
+)
+
+// get all comments
+router.route('/getAllComments').get(
+    getAllComments
+)
+
+// hide or unhide
+router.route('/toggleHide').get(
+    verifyJWT,
+    toggleHide
 )
 
 export default router

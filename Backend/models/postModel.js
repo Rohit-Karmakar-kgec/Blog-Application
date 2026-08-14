@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 const commentSchema = new mongoose.Schema({
+    commentText: String,
     postId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Post"
@@ -9,11 +10,18 @@ const commentSchema = new mongoose.Schema({
     {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+      default: []
     }
-    ],
+    ], 
     owner: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"
+    },
+    ownerName: {
+        String
+    },
+    ownerAvatar: {
+        String
     }
 }, {timestamps: true})
 
