@@ -14,14 +14,18 @@ export default function FullBlog({ dark = false }) {
   const [comments, setcomments] = useState([]);
   useEffect(() => {
     (async () => {
-      const blogdata = await get_Post_By_Id(blog_id)
-      setBlog(blogdata)
-
-      const authorData = await getUserById(blogdata.owner)
-      setAuthor(authorData)
-
-      const commentData = await get_All_Comments(blog_id)
-      setcomments(commentData.data)
+      try {
+        const blogdata = await get_Post_By_Id(blog_id)
+        setBlog(blogdata)
+  
+        const authorData = await getUserById(blogdata.owner)
+        setAuthor(authorData)
+  
+        const commentData = await get_All_Comments(blog_id)
+        setcomments(commentData.data)
+      } catch (error) {
+        console.log(error.messege)
+      }
       // console.log("full blog: ", comments)
     })()
   }, []);

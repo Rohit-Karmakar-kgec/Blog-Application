@@ -9,6 +9,8 @@ import { Provider } from 'react-redux';
 import CreatePost from './pages/CreatePost.jsx';
 import FullBlog from './pages/FullBlog.jsx';
 import MyBlogs from './pages/MyBlogs.jsx';
+import Drafts from './pages/Drafts.jsx';
+import Edit from './pages/Edit.jsx';
 
 const router = createBrowserRouter([
   {
@@ -25,7 +27,9 @@ const router = createBrowserRouter([
           {path: '', element: <Home />},
           {path: ':blog_id', element: <FullBlog/>},
           {path: 'create', element: <CreatePost/>},
-          {path: 'myBlogs', element: <MyBlogs/>}
+          {path: 'myBlogs', element: <MyBlogs/>},
+          {path: 'drafts', element: <Drafts/>},
+          {path: 'edit/:blog_id', element: <Edit/>}
           
         ]
       }

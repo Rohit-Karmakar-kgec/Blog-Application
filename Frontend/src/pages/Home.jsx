@@ -16,7 +16,11 @@ export default function Home() {
   const [blogData, setBlogData] = useState();
   useEffect(() => {
     (async () => {
-      setBlogData(await get_All_posts());
+      try{
+        setBlogData(await get_All_posts());
+      } catch (error) {
+        console.error("Error fetching blog data:", error);
+      }
     })();
   }, []);
 

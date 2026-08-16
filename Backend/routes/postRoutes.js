@@ -1,6 +1,8 @@
 import express from "express";
 import { verifyJWT } from "../middleware/auth.middlewire.js";
-import { addComment, createPost, getAllComments, getAllPost, getPostById, getPostByUserId, toggleHide } from "../controller/postController.js";
+import { addComment, createPost, getAllComments, getAllPost, 
+    getPostById, getPostByUserId, toggleHide, updatePost,
+     deletePost, like_DislikePost, favoritePost } from "../controller/postController.js";
 import { upload } from "../middleware/multer.js";
 
 
@@ -48,6 +50,31 @@ router.route('/getAllComments').get(
 router.route('/toggleHide').get(
     verifyJWT,
     toggleHide
+)
+
+// update post
+router.route('/updatePost').put(
+    verifyJWT,
+    upload.single("newThumbnail"),
+    updatePost
+)
+
+// delete post
+router.route('/deletePost/:id').delete(
+    verifyJWT,
+    deletePost
+)
+
+// like or dislike post
+router.route('/likeDislikePost').post(
+    verifyJWT,
+    like_DislikePost
+)
+
+// favorite or unfavorite post
+router.route('/favoritePost').post(
+    verifyJWT,
+    favoritePost
 )
 
 export default router

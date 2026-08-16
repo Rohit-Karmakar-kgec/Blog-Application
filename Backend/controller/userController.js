@@ -1,4 +1,4 @@
-import uploadOnCloudinary from "../config/cloudinary.js";
+import {uploadOnCloudinary} from "../config/cloudinary.js";
 import User from "../models/userModel.js";
 import bcrypt from "bcrypt"
 

@@ -1,9 +1,13 @@
 // 1. fetch blogs from home page 
 // 2. Build a card element for blog overview from home page.
-3. build a larger card for reading blogs.
+// 3. build a larger card for reading blogs.
     a. Add like button, favourite button
     b. comment section
     c. Add owner name, creation date.
-4. build my blogs page
+// 4. build my blogs page
 5. Add favourite page.
 // 6. Add Layout in store.
+
+// 7. Draft handeling
+// 8. Like handeling
+9. fav handeling

@@ -1,14 +1,19 @@
 import { useState, useRef, useCallback } from "react";
 import { create_Post } from "../api/post_Service.js";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 export default function CreatePostForm({ dark = false }) {
+const navigateTo = useNavigate();
+
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [image, setImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [wordCount, setWordCount] = useState(0);
+  const [status, setStatus] = useState("draft");
+  const [hide, setHide] = useState(false);
   const fileInputRef = useRef(null);
 
   const mode = useSelector((state) => state.layout.mode);
@@ -51,8 +56,15 @@ export default function CreatePostForm({ dark = false }) {
 
     console.log(form)
 
-    const data = await create_Post(form)
-    console.log(data)
+    try {
+      const data = await create_Post(form)
+      console.log("Post created: ", data)
+      alert("Post created successfully!")
+      navigateTo(`/blog/${data._id}`)
+    } catch (error) {
+      console.log("Error at creating post: ", error.message)
+    }
+    // console.log(data)
   };
 
   const charCount = title.length;

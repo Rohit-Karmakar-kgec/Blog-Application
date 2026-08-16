@@ -46,10 +46,18 @@ export const darkTheme = {
   danger:       '#C47A7A',
 };
 
+const getInitialMode = () => {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+};
+
+const initialMode = getInitialMode();
+
 const initialState = {
-    mode: "light",
-    theme: lightTheme
-}
+  mode: initialMode,
+  theme: initialMode === "dark" ? darkTheme : lightTheme
+};
 
 const layoutSlice = createSlice({
     name: 'layout',
